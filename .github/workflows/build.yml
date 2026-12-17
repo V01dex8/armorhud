@@ -11,8 +11,11 @@ jobs:
           distribution: 'temurin'
       - run: |
           chmod +x gradlew
-          ./gradlew dependencies --configuration clientCompileClasspath > deps.txt || true
-          find ~/.gradle/caches -name "*fabric-api*.jar" -o -name "*minecraft*merged*.jar" | head -n 20
-          for f in $(find ~/.gradle/caches/fabric-loom -name "*.jar" 2>/dev/null); do
-            jar tf "$f" | grep -E "Hud|Key|GuiGraphics" | head -n 40
+          ./gradlew compileClientJava || true
+          MC_JAR=$(find ~/.gradle/caches -name "minecraft-merged*.jar" | head -n 1)
+          javap -cp "$MC_JAR" net.minecraft.client.gui.GuiGraphicsExtractor | grep -E "item|String|text" -i | head -n 25
+          javap -cp "$MC_JAR" net.minecraft.client.Options | grep -i "hide"
+          javap -cp "$MC_JAR" net.minecraft.client.player.LocalPlayer | grep -i "message"
+          for j in $(find ~/.gradle/caches -name "*fabric*rendering*.jar" -o -name "*fabric*key*.jar"); do
+            jar tf "$j" | grep "\.class$" | grep -v '\$'
           done
