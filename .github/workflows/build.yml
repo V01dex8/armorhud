@@ -9,19 +9,8 @@ jobs:
         with:
           java-version: '25'
           distribution: 'temurin'
-      - run: |
-          chmod +x gradlew
-          ./gradlew compileClientJava || true
-          MC_CLIENT=$(find ~/.gradle/caches/fabric-loom -name "*client*.jar" | head -n 1)
-          echo "=== MC_CLIENT: $MC_CLIENT ==="
-          javap -cp "$MC_CLIENT" net.minecraft.client.gui.GuiGraphicsExtractor | grep -iE "item|String|text" || true
-          javap -cp "$MC_CLIENT" net.minecraft.client.Options | grep -i "hide" || true
-          javap -cp "$MC_CLIENT" net.minecraft.client.player.LocalPlayer | grep -i "message" || true
-          javap -cp "$MC_CLIENT" net.minecraft.client.KeyMapping || true
-          for j in $(find ~/.gradle/caches -name "*fabric*rendering*.jar" -o -name "*fabric*key*.jar"); do
-            jar tf "$j" | grep -E "Hud|Key" | grep -v '\$' || true
-          done
-          HUD_JAR=$(find ~/.gradle/caches -name "*fabric*rendering*.jar" | head -n 1)
-          KEY_JAR=$(find ~/.gradle/caches -name "*fabric*key*.jar" | head -n 1)
-          javap -cp "$HUD_JAR:$MC_CLIENT" net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry || true
-          javap -cp "$KEY_JAR:$MC_CLIENT" net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper || true
+      - run: chmod +x gradlew && ./gradlew build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: armorhud-mod
+          path: build/libs/*.jar

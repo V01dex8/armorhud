@@ -3,16 +3,16 @@ package com.example.armorhud;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
-import org.lwjgl.glfw.GLFW;
 
 public class ArmorHudClient implements ClientModInitializer {
     private static boolean hudEnabled = true;
@@ -23,32 +23,33 @@ public class ArmorHudClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        toggleKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+        toggleKey = KeyMappingHelper.registerKeyBinding(new KeyMapping(
                 "key.armorhud.toggle",
-                InputConstants.Type.KEYSYM,
-                GLFW.GLFW_KEY_H,
-                "category.armorhud"
+                InputConstants.KEY_H,
+                KeyMapping.Category.MISC
         ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (toggleKey.consumeClick()) {
                 hudEnabled = !hudEnabled;
                 if (client.player != null) {
-                    client.player.displayClientMessage(
-                            Component.literal("Armor HUD: " + (hudEnabled ? "§aВКЛ" : "§cВЫКЛ")),
-                            true
+                    client.player.sendOverlayMessage(
+                            Component.literal("Armor HUD: " + (hudEnabled ? "§aВКЛ" : "§cВЫКЛ"))
                     );
                 }
             }
         });
 
-        HudRenderCallback.EVENT.register(this::renderArmorHud);
+        HudElementRegistry.addLast(
+                Identifier.fromNamespaceAndPath("armorhud", "durability"),
+                this::renderArmorHud
+        );
     }
 
-    private void renderArmorHud(GuiGraphics graphics, DeltaTracker deltaTracker) {
+    private void renderArmorHud(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
         if (!hudEnabled) return;
         Minecraft client = Minecraft.getInstance();
-        if (client.player == null || client.options.hideGui) return;
+        if (client.player == null) return;
 
         int x = 8;
         int y = 8;
@@ -62,8 +63,8 @@ public class ArmorHudClient implements ClientModInitializer {
             float ratio = (float) remaining / maxDamage;
             int color = ratio > 0.6f ? 0xFF55FF55 : (ratio > 0.25f ? 0xFFFFFF55 : 0xFFFF5555);
 
-            graphics.renderItem(stack, x, y);
-            graphics.drawString(client.font, remaining + " / " + maxDamage, x + 20, y + 4, color, true);
+            graphics.item(stack, x, y);
+            graphics.text(client.font, remaining + " / " + maxDamage, x + 20, y + 4, color, true);
             y += 18;
         }
     }
