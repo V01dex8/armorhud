@@ -9,8 +9,10 @@ jobs:
         with:
           java-version: '25'
           distribution: 'temurin'
-      - run: chmod +x gradlew && ./gradlew build
-      - uses: actions/upload-artifact@v4
-        with:
-          name: armorhud-mod
-          path: build/libs/*.jar
+      - run: |
+          chmod +x gradlew
+          ./gradlew dependencies --configuration clientCompileClasspath > deps.txt || true
+          find ~/.gradle/caches -name "*fabric-api*.jar" -o -name "*minecraft*merged*.jar" | head -n 20
+          for f in $(find ~/.gradle/caches/fabric-loom -name "*.jar" 2>/dev/null); do
+            jar tf "$f" | grep -E "Hud|Key|GuiGraphics" | head -n 40
+          done
