@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "armorhud",
+  "version": "1.0.0",
+  "name": "Armor Durability HUD",
+  "description": "Показывает прочность надетой брони на экране.",
+  "authors": ["V01dex8"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.example.armorhud.ArmorHudClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~26.3",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
