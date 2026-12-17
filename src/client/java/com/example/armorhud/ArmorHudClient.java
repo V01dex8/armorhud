@@ -23,7 +23,7 @@ public class ArmorHudClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        toggleKey = KeyMappingHelper.registerKeyBinding(new KeyMapping(
+        toggleKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.armorhud.toggle",
                 InputConstants.KEY_H,
                 KeyMapping.Category.MISC
