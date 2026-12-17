@@ -12,10 +12,10 @@ jobs:
       - run: |
           chmod +x gradlew
           ./gradlew compileClientJava || true
-          MC_JAR=$(find ~/.gradle/caches -name "minecraft-merged*.jar" | head -n 1)
-          javap -cp "$MC_JAR" net.minecraft.client.gui.GuiGraphicsExtractor | grep -E "item|String|text" -i | head -n 25
+          MC_JAR=$(find ~/.gradle/caches/fabric-loom -name "*minecraft*.jar" | head -n 1)
+          echo "=== MC_JAR: $MC_JAR ==="
+          javap -cp "$MC_JAR" net.minecraft.client.gui.GuiGraphicsExtractor | grep -iE "item|String|text"
           javap -cp "$MC_JAR" net.minecraft.client.Options | grep -i "hide"
           javap -cp "$MC_JAR" net.minecraft.client.player.LocalPlayer | grep -i "message"
-          for j in $(find ~/.gradle/caches -name "*fabric*rendering*.jar" -o -name "*fabric*key*.jar"); do
-            jar tf "$j" | grep "\.class$" | grep -v '\$'
-          done
+          javap -cp "$MC_JAR" net.minecraft.client.KeyMapping
+          find ~/.gradle/caches -name "*fabric*rendering*.jar" -o -name "*fabric*key*.jar" | xargs -r -n1 jar tf | grep -E "Hud|Key" | grep -v '\$'
